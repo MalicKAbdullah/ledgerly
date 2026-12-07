@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📄 Ledgerly
+# 📄 Ledgerly: offline invoice maker for freelancers on Android
 
 ### Freelance invoicing, done right.
 
@@ -11,6 +11,9 @@ Professional invoices, payments, and expenses — private, offline, and yours.
 ![Built with Flutter](https://img.shields.io/badge/Built%20with-Flutter-027DFD?style=flat-square&logo=flutter)
 ![Privacy](https://img.shields.io/badge/Data-Offline%20%26%20Encrypted-34D399?style=flat-square)
 ![Trackers](https://img.shields.io/badge/Trackers-0-34D399?style=flat-square)
+
+[![Get it on Offlyne](https://img.shields.io/badge/Get_it_on-Offlyne-4A4FE0?style=for-the-badge)](https://offlyne-store.vercel.app/ledgerly)
+[![Download APK](https://img.shields.io/github/v/release/MalicKAbdullah/ledgerly?label=Download%20APK&style=for-the-badge&color=4A4FE0)](https://github.com/MalicKAbdullah/ledgerly/releases/latest)
 
 </div>
 
