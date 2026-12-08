@@ -49,7 +49,7 @@ Ledgerly never uses floating-point for money. Every amount is stored as exact in
 
 ## 🔒 Privacy & Security
 
-- **Offline-only.** No network code, nothing to leak.
+- **Offline.** The only network call is the optional update check: it contacts GitHub only, sends nothing about you, and can be switched off in Settings.
 - **Encrypted at rest.** All data lives in a single file encrypted with **AES-256-GCM**; the key is generated on-device and held in the platform keystore (Android Keystore / iOS Keychain).
 - **Your backups, your key.** Backups are encrypted with a separate passphrase only you know.
 - **No accounts, no telemetry, no ads.**
