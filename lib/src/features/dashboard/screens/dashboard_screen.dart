@@ -119,31 +119,20 @@ final class _DashboardBody extends ConsumerWidget {
     if (data.invoices.isEmpty) {
       final needsProfile = data.profile.displayName.isEmpty;
       return SafeArea(
-        child: AppEmptyState(
-          icon: Icons.receipt_long_outlined,
-          title: needsProfile ? 'Welcome to Ledgerly' : 'No invoices yet',
-          message: needsProfile
-              ? 'Start with your business details. They appear on every '
-                    'invoice you send.'
-              : 'Create your first invoice to see your business at a '
-                    'glance.',
-          action: VaultButton(
-            key: needsProfile ? const Key('setup-profile-cta') : null,
-            label: needsProfile
-                ? 'Set up your business profile'
-                : 'New Invoice',
-            isFullWidth: false,
-            onPressed: () =>
-                context.go(needsProfile ? '/settings' : '/invoices/new'),
-          ),
-          secondaryAction: needsProfile
-              ? VaultButton(
-                  label: 'New Invoice',
-                  isFullWidth: false,
-                  variant: VaultButtonVariant.secondary,
-                  onPressed: () => context.go('/invoices/new'),
-                )
-              : null,
+        child: Column(
+          children: [
+            if (!kStoreBuild)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.gutter,
+                  AppSpacing.lg,
+                  AppSpacing.gutter,
+                  0,
+                ),
+                child: _UpdateCard(),
+              ),
+            Expanded(child: _EmptyDashboard(needsProfile: needsProfile)),
+          ],
         ),
       );
     }
@@ -320,6 +309,41 @@ class _UpdateCard extends ConsumerWidget {
         onDismiss: () =>
             ref.read(updateDismissedProvider.notifier).state = true,
       ),
+    );
+  }
+}
+
+/// The dashboard before the first invoice: where to start.
+class _EmptyDashboard extends StatelessWidget {
+  const _EmptyDashboard({required this.needsProfile});
+
+  final bool needsProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppEmptyState(
+      icon: Icons.receipt_long_outlined,
+      title: needsProfile ? 'Welcome to Ledgerly' : 'No invoices yet',
+      message: needsProfile
+          ? 'Start with your business details. They appear on every '
+                'invoice you send.'
+          : 'Create your first invoice to see your business at a '
+                'glance.',
+      action: VaultButton(
+        key: needsProfile ? const Key('setup-profile-cta') : null,
+        label: needsProfile ? 'Set up your business profile' : 'New Invoice',
+        isFullWidth: false,
+        onPressed: () =>
+            context.go(needsProfile ? '/settings' : '/invoices/new'),
+      ),
+      secondaryAction: needsProfile
+          ? VaultButton(
+              label: 'New Invoice',
+              isFullWidth: false,
+              variant: VaultButtonVariant.secondary,
+              onPressed: () => context.go('/invoices/new'),
+            )
+          : null,
     );
   }
 }
