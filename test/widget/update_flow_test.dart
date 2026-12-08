@@ -36,8 +36,7 @@ final class _FakeUpdates implements IUpdateService {
   }
 }
 
-/// A vault holding one invoice: the dashboard shows its stats (and the
-/// update banner) only once there is something to summarise.
+/// A vault holding one invoice, so the dashboard shows its stats.
 Future<List<Override>> _seededVault(IUpdateService updates) async {
   final secureStorage = FakeSecureStorage();
   final file = FakeVaultFile();
@@ -84,6 +83,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(UpdateBanner), findsOneWidget);
       expect(find.text('Update v9.9.9 is here'), findsOneWidget);
+    });
+
+    testWidgets('shows the banner before the first invoice too', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const DashboardScreen(),
+          await _bare(_FakeUpdates(const UpdateAvailable(_info))),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome to Ledgerly'), findsOneWidget);
+      expect(find.byType(UpdateBanner), findsOneWidget);
     });
 
     for (final result in <UpdateCheck>[
