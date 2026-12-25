@@ -1,31 +1,25 @@
-Ledgerly turns the admin side of freelancing into a few taps: send a polished invoice, record a payment, track an expense and always know where you stand. Everything is encrypted on your device. There is no account, no server, no analytics and no ads.
+Freelancers need to send an invoice, know who has not paid and see what is left after expenses. Ledgerly does that on the phone: invoices, estimates, payments and expenses, with PDFs you share from the app. It suits one person billing their own clients who does not want an online accounting service.
 
-INVOICES THAT LOOK THE PART
-- Auto-numbered invoices with line items, tax and discounts.
-- Three professional PDF templates with your logo and a PAID stamp.
-- Share as PDF straight from the app.
+FEATURES
+- Invoices: numbered automatically, with line items, one tax rate and a discount.
+- PDF templates: Classic, Modern or Minimal, with your logo, shared from the app.
+- Payments: record full or part payments and see the balance due and what is overdue.
+- Estimates: send a quote and turn it into an invoice.
+- Recurring invoices: weekly or monthly schedules create draft invoices when you open the app.
+- Expenses: record costs by category and see the month's profit.
+- Clients: keep their details and share a statement PDF.
+- Exports: invoices and expenses as CSV files for a spreadsheet or an accountant.
+- Exact amounts: money is stored as whole minor units, so totals do not pick up rounding errors.
+- App lock and backup: a password or fingerprint lock, a recovery key, and encrypted backups.
 
-GET PAID, STAY ON TOP
-- Record full or partial payments and track the balance due.
-- Estimates and quotes that convert to an invoice in one tap.
-- Recurring invoices that generate themselves on schedule.
+PRIVACY
+Your data stays on the phone in an encrypted file. There is no account, server, ads or analytics. This store build has no update check.
 
-KNOW YOUR NUMBERS
-- Track expenses and see real profit, not just revenue.
-- A dashboard with outstanding, overdue and paid-this-month at a glance.
-- Client statements and CSV export.
+LIMITS
+- It does not take payments or add payment links, and it does not send invoices by itself. You share the PDF.
+- The dashboard adds up only your default currency. There is no exchange rate conversion.
+- Each invoice has one tax rate. It is not tax or accounting advice, and it does not file anything.
+- Overdue reminders are checked when you open the app, not in the background.
+- Releases are for Android only. There is no sync and no web version.
 
-MONEY DONE RIGHT
-- Amounts are stored as exact integer minor units (cents) with their currency, so totals always add up.
-
-YOURS ALONE
-- Optional biometric app lock.
-- All data is encrypted with AES-256-GCM under a key held in the Android keystore.
-- Encrypted backup and restore: a passphrase-protected file you control.
-
-PERMISSIONS, IN PLAIN WORDS
-- Notifications: to show an on-device reminder when invoices are overdue or about to fall due. Nothing leaves the device.
-- Biometrics: only for the optional app lock.
-- Ledgerly does not ask for contacts, location or microphone. The store build declares no network permission.
-
-Free and open source under the MIT license.
+Free and open source under the MIT licence.
