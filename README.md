@@ -1,115 +1,146 @@
 <div align="center">
 
-# 📄 Ledgerly: offline invoice maker for freelancers on Android
+<img src="assets/icon/icon.png" alt="Ledgerly icon" width="96">
 
-### Freelance invoicing, done right.
+# Ledgerly
 
-Professional invoices, payments, and expenses — private, offline, and yours.
+Helps freelancers send invoices, follow payments and see what they earn.
 
-![License](https://img.shields.io/badge/License-MIT-4F46E5?style=flat-square)
-![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-4F46E5?style=flat-square)
-![Built with Flutter](https://img.shields.io/badge/Built%20with-Flutter-027DFD?style=flat-square&logo=flutter)
-![Privacy](https://img.shields.io/badge/Data-Offline%20%26%20Encrypted-34D399?style=flat-square)
-![Trackers](https://img.shields.io/badge/Trackers-0-34D399?style=flat-square)
-
-[![Get it on Offlyne](https://img.shields.io/badge/Get_it_on-Offlyne-4A4FE0?style=for-the-badge)](https://offlyne-store.vercel.app/ledgerly)
-[![Download APK](https://img.shields.io/github/v/release/MalicKAbdullah/ledgerly?label=Download%20APK&style=for-the-badge&color=4A4FE0)](https://github.com/MalicKAbdullah/ledgerly/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/MalicKAbdullah/ledgerly)](https://github.com/MalicKAbdullah/ledgerly/releases/latest)
+[![MIT licence](https://img.shields.io/github/license/MalicKAbdullah/ledgerly)](LICENSE)
+[Ledgerly on the Offlyne store](https://offlyne-store.vercel.app/ledgerly)
 
 </div>
 
-> ### 🔒 Private by design
-> Ledgerly works **completely offline**. Your clients, invoices, and earnings are **encrypted on your device and never leave it** — no account, no servers, no analytics. Your business is nobody else's business.
+<table>
+  <tr>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/1-dark.webp"><img src="docs/screenshots/1-light.webp" alt="The Ledgerly dashboard showing outstanding and overdue amounts, this month's expenses and profit, and a six-month chart." width="100%"></picture></td>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/2-dark.webp"><img src="docs/screenshots/2-light.webp" alt="An overdue invoice with its balance due, line items and a partial payment." width="100%"></picture></td>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/3-dark.webp"><img src="docs/screenshots/3-light.webp" alt="A PDF invoice preview with the business name, client, line items, tax and balance." width="100%"></picture></td>
+  </tr>
+  <tr>
+    <td align="center">What you are owed</td>
+    <td align="center">Invoice and part payments</td>
+    <td align="center">The PDF you send</td>
+  </tr>
+</table>
 
-Ledgerly turns the admin side of freelancing into a few taps: send a polished invoice, record a payment, track an expense, and always know exactly where you stand — no subscription, no cloud, no data mining.
+Ledgerly is a free, open-source invoice maker for Android. Send a client a PDF invoice, see who has not paid and what is left after expenses. There is no subscription and no account.
 
-## ✨ Features
+## Features
 
-**Invoices that look the part**
-- Auto-numbered invoices with line items, tax, and discounts
-- **Three professional PDF templates** with your logo and a "PAID" stamp
-- Share as PDF straight from the app
+- **Invoices**: numbered automatically, with line items, one tax rate and a discount.
+- **PDF templates**: Classic, Modern or Minimal, with your logo, shared from the app.
+- **Payments**: record full or part payments and see the balance due and what is overdue.
+- **Estimates**: send a quote and turn it into an invoice.
+- **Recurring invoices**: weekly or monthly schedules create draft invoices when you open the app.
+- **Expenses**: record costs by category and see the month's profit.
+- **Clients**: keep their details and share a statement PDF.
+- **Exports**: invoices and expenses as CSV files for a spreadsheet or an accountant.
+- **Exact totals**: no rounding mistakes in your sums.
+- **App lock and backup**: a password or fingerprint lock, a recovery key, and encrypted backups.
 
-**Get paid, stay on top**
-- Record full or **partial payments** and track the balance due
-- **Estimates & quotes** that convert to an invoice in one tap
-- **Recurring invoices** that generate themselves on schedule
+<table>
+  <tr>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/4-dark.webp"><img src="docs/screenshots/4-light.webp" alt="The invoice list with draft, sent, overdue and paid invoices." width="100%"></picture></td>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/5-dark.webp"><img src="docs/screenshots/5-light.webp" alt="December expenses with totals by category." width="100%"></picture></td>
+    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/6-dark.webp"><img src="docs/screenshots/6-light.webp" alt="A client's page with the total billed, the amount outstanding and their invoices." width="100%"></picture></td>
+  </tr>
+  <tr>
+    <td align="center">Every invoice by status</td>
+    <td align="center">Track your expenses</td>
+    <td align="center">Every client's history</td>
+  </tr>
+</table>
 
-**Know your numbers**
-- Track **expenses** and see real **profit** — not just revenue
-- Dashboard with outstanding, overdue, and paid-this-month at a glance
-- Client statements and CSV export
+## Install
 
-**Peace of mind**
-- **Biometric app lock** (fingerprint / face) — prompts automatically every time Ledgerly opens, with a graceful fallback (your data stays encrypted at rest) on devices with no biometrics or screen lock set up
-- **Encrypted backup & restore** — a passphrase-protected file you control
+1. On your phone, open the [latest release](https://github.com/MalicKAbdullah/ledgerly/releases/latest).
+2. Under Assets, download the file named `ledgerly-v<version>-arm64-v8a.apk`. It fits most phones made since 2017. If Android says the app is not compatible, download `ledgerly-v<version>-universal.apk`.
+3. Open the downloaded file. Android says your browser is not allowed to install unknown apps. Tap Settings, allow it, go back and tap Install.
+4. Google Play Protect may warn about an app it has not seen or ask to scan it. The source for this app is in this repository if you want to check it first.
+5. Open Ledgerly, fill in your business details, add a client and create an invoice.
+6. The app tells you when a new version is out. Tap the card to download it, then confirm the install. You can switch the check off in Settings.
 
-## 💰 Money done right
+## Privacy and permissions
 
-Ledgerly never uses floating-point for money. Every amount is stored as exact integer minor units (cents) with its currency, so totals **always add up** — no rounding surprises on the invoice your client receives.
+Your business details, clients, invoices, estimates, payments and expenses stay on the phone in one file encrypted with AES-256-GCM. The key is kept in Android Keystore. A PDF or CSV you share is not encrypted and goes to the app you pick.
 
-## 🔒 Privacy & Security
+Ledgerly does not switch off Android's own app backup, so if that is on, Android may copy app files to your Google account. To move your data, use its encrypted backup.
 
-- **Offline.** The only network call is the optional update check: it contacts GitHub only, sends nothing about you, and can be switched off in Settings.
-- **Encrypted at rest.** All data lives in a single file encrypted with **AES-256-GCM**; the key is generated on-device and held in the platform keystore (Android Keystore / iOS Keychain).
-- **Your backups, your key.** Backups are encrypted with a separate passphrase only you know.
-- **No accounts, no telemetry, no ads.**
+Network requests:
 
-## 📸 Screenshots
+- If you choose a backup folder that a cloud app syncs, that app uploads the encrypted backup.
+- The app asks `api.github.com` for the latest version when it opens. You can switch this off in Settings.
+- It downloads an update from GitHub only when you tap to update.
 
-| Dashboard | Invoice | PDF templates | Expenses |
-| :---: | :---: | :---: | :---: |
-| _coming soon_ | _coming soon_ | _coming soon_ | _coming soon_ |
+There are no accounts, ads, analytics or crash reporting.
 
-## 🚀 Getting Started
+| Permission | Why | Optional |
+| --- | --- | --- |
+| Internet | Update check and download | Used only for those |
+| Notifications | A reminder when you open the app and invoices are overdue or due within two days | Yes |
+| Biometrics, fingerprint | Unlock the app | Yes |
+| Vibrate | Reminder notifications | No |
+| Install packages | Hand a downloaded update to Android's installer | Used only when you update |
+| Shared storage | Added to the app by a library that opens a downloaded update. The app never asks for it | Not requested |
 
-**Prerequisites:** [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel) and Android Studio / Xcode.
+## Limits
+
+- It does not take payments or add payment links, and it does not send invoices by itself. You share the PDF.
+- The dashboard adds up only your default currency. There is no exchange rate conversion.
+- Each invoice has one tax rate. It is not tax or accounting advice, and it does not file anything.
+- Overdue reminders are checked when you open the app, not in the background.
+- Releases are for Android only. There is no sync and no web version.
+
+## Questions
+
+### Is Ledgerly free for commercial use?
+
+Yes. It is free and open source under the MIT licence, with no ads, subscription or invoice limit.
+
+### Does it work without internet?
+
+Yes. PDFs are made on the phone. It goes online only to check for and download updates.
+
+### Which currencies can I invoice in?
+
+USD, EUR, GBP, PKR, AED, SAR, INR, CAD, AUD, JPY, CHF and KWD.
+
+### Can I turn off the Ledgerly footer on PDFs?
+
+Yes. Switch off PDF footer in Settings.
+
+### How do I move to a new phone?
+
+Export an encrypted backup, copy the file over and import it.
+
+## Build from source
+
+You need Flutter 3.41.3 and the Android SDK.
 
 ```sh
-# 1. Clone
 git clone https://github.com/MalicKAbdullah/ledgerly.git
 cd ledgerly
-
-# 2. Install dependencies (also fetches secure-suite-core)
 flutter pub get
-
-# 3. Run on a connected device or emulator
-flutter run
-```
-
-**Build a release APK:**
-
-```sh
+flutter test
 flutter build apk --release
 ```
 
-Run the checks the way CI does:
+Without `android/key.properties` the release build is signed with your debug key, so it cannot update an installed copy from GitHub.
 
-```sh
-flutter analyze
-flutter test
-```
+[How it works](docs/how-it-works.md) describes the design.
 
-## 🏬 Store builds (F-Droid / IzzyOnDroid)
+## More from Offlyne
 
-F-Droid and IzzyOnDroid deliver updates themselves, so their build is made with a
-compile-time flag:
+- [OpenLock](https://offlyne-store.vercel.app/openlock): Keeps your private apps private. Lock any app with a PIN or fingerprint, keep its notifications private and choose when it locks.
+- [Tessera](https://offlyne-store.vercel.app/tessera): Beautiful widgets for your home screen, from clocks and weather to battery and calendar, styled the way you like.
+- [Vaultly](https://offlyne-store.vercel.app/vaultly): One safe place for your passwords, passkeys, cards and two-factor codes, ready to fill in when you sign in.
+- [Aithra](https://offlyne-store.vercel.app/aithra): A private AI assistant that lives on your phone. Talk to it, ask about your photos and documents, and let it help with everyday tasks.
+- [Budgetly](https://offlyne-store.vercel.app/budgetly): A complete picture of your money: spending, budgets, accounts and what you share with friends, all in one place.
+- [Reflect](https://offlyne-store.vercel.app/reflect): A private journal for your thoughts, photos and moods over time.
+- [DoseWise](https://offlyne-store.vercel.app/dosewise): Medication reminders for you and the people you care for.
 
-```sh
-flutter build apk --release --dart-define=OFFLYNE_STORE=fdroid
-```
+## Licence
 
-With `OFFLYNE_STORE=fdroid` Ledgerly removes the **Check for updates** row in Settings,
-the home **update banner**, and every automatic update request. Without the flag
-(the default, and what the GitHub Release APKs use) the in-app updater is on.
-Fastlane listing text and screenshots live in
-[`fastlane/metadata/android/en-US`](fastlane/metadata/android/en-US).
-
-## 🧱 Built With
-
-- **Flutter** & **Dart** — one codebase, Android & iOS
-- **Riverpod** (state) · **go_router** (navigation) · **pdf** + **printing** (documents) · **fl_chart** (dashboard)
-- [**secure-suite-core**](https://github.com/MalicKAbdullah/secure-suite-core) — shared encryption, storage & design system
-
-## 📄 License
-
-[MIT](LICENSE) © 2026 Abdullah Malik — part of the [Secure Suite](https://github.com/MalicKAbdullah/secure-suite-core).
+[MIT](LICENSE), copyright 2026 Abdullah Malik.
