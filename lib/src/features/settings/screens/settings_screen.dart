@@ -1,5 +1,6 @@
 import 'package:core_backup/core_backup.dart';
 import 'package:core_lock/core_lock.dart';
+import 'package:core_star/core_star.dart';
 import 'package:core_theme/core_theme.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:core_update/core_update.dart';
@@ -308,6 +309,8 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.smd),
+          RowGroup(children: [StarTile(prompt: ref.watch(starPromptProvider))]),
         ],
       ),
     );
@@ -320,7 +323,8 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 }
 
 /// "Check for updates on open" toggle + a manual "Check now", backed by
-/// core_update. On by default; the only network call the app makes.
+/// core_update. On by default; checking and downloading an update is the app's
+/// only network use.
 class UpdateCheckTile extends ConsumerStatefulWidget {
   const UpdateCheckTile({super.key});
 
