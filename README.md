@@ -66,7 +66,7 @@ Ledgerly is a free, open-source invoice maker for Android. Send a client a PDF i
 
 Your business details, clients, invoices, estimates, payments and expenses stay on the phone in one file encrypted with AES-256-GCM. The key is kept in Android Keystore. A PDF or CSV you share is not encrypted and goes to the app you pick.
 
-Ledgerly does not switch off Android's own app backup, so if that is on, Android may copy app files to your Google account. To move your data, use its encrypted backup.
+Ledgerly switches off Android's own app backup and phone-to-phone transfer for its files. To keep a copy or move your data, use its encrypted backup.
 
 Network requests:
 
@@ -83,7 +83,6 @@ There are no accounts, ads, analytics or crash reporting.
 | Biometrics, fingerprint | Unlock the app | Yes |
 | Vibrate | Reminder notifications | No |
 | Install packages | Hand a downloaded update to Android's installer | Used only when you update |
-| Shared storage | Added to the app by a library that opens a downloaded update. The app never asks for it | Not requested |
 
 ## Limits
 

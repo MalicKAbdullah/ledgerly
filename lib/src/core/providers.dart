@@ -6,6 +6,7 @@ import 'package:core_backup/core_backup.dart';
 import 'package:core_crypto/core_crypto.dart';
 import 'package:core_lock/core_lock.dart';
 import 'package:core_notify/core_notify.dart';
+import 'package:core_star/core_star.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:core_theme/core_theme.dart';
 import 'package:core_update/core_update.dart';
@@ -133,7 +134,7 @@ final ledgerBackupProducerProvider = Provider<BackupProducer>((ref) {
 const String updateAutoCheckKey = 'ledgerly_update_autocheck';
 
 final updateServiceProvider = Provider<IUpdateService>(
-  (_) => GithubUpdateService(owner: 'MalicKAbdullah', repo: 'ledgerly'),
+  (_) => GithubUpdateService(owner: AppInfo.owner, repo: AppInfo.repo),
 );
 
 /// Auto-check preference (persisted; on by default). Toggle in Settings.
@@ -156,6 +157,19 @@ final updateCheckProvider = FutureProvider<UpdateInfo?>((ref) async {
 
 /// Session-only dismissal of the update banner.
 final updateDismissedProvider = StateProvider<bool>((_) => false);
+
+/// The quiet request for a GitHub star (core_star).
+final starPromptProvider = Provider<StarPrompt>((ref) {
+  final prompt = StarPrompt(
+    const StarProject(
+      appName: AppInfo.name,
+      owner: AppInfo.owner,
+      repo: AppInfo.repo,
+    ),
+  );
+  ref.onDispose(prompt.dispose);
+  return prompt;
+});
 
 // -- Notifications (core_notify) ------------------------------------------
 

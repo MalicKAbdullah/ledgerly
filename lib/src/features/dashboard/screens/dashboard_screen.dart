@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core_star/core_star.dart';
 import 'package:core_theme/core_theme.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:core_update/core_update.dart';
@@ -14,6 +15,7 @@ import 'package:ledgerly/src/core/widgets/amount_text.dart';
 import 'package:ledgerly/src/core/widgets/async_view.dart';
 import 'package:ledgerly/src/features/dashboard/dashboard_providers.dart';
 import 'package:ledgerly/src/features/dashboard/services/dashboard_stats.dart';
+import 'package:ledgerly/src/features/dashboard/star_ready_provider.dart';
 import 'package:ledgerly/src/features/dashboard/widgets/revenue_chart.dart';
 import 'package:ledgerly/src/features/expenses/services/expense_stats.dart';
 import 'package:ledgerly/src/features/invoices/models/invoice.dart';
@@ -157,6 +159,10 @@ final class _DashboardBody extends ConsumerWidget {
       ),
       children: [
         if (!kStoreBuild) const _UpdateCard(),
+        StarCard(
+          prompt: ref.watch(starPromptProvider),
+          ready: ref.watch(starReadyProvider),
+        ),
         Text(
           DateFormat('EEEE, d MMMM').format(now),
           style: AppTextStyles.label.copyWith(color: c.textSecondary),
