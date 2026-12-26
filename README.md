@@ -14,14 +14,9 @@ Helps freelancers send invoices, follow payments and see what they earn.
 
 <table>
   <tr>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/1-dark.webp"><img src="docs/screenshots/1-light.webp" alt="The Ledgerly dashboard showing outstanding and overdue amounts, this month's expenses and profit, and a six-month chart." width="100%"></picture></td>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/2-dark.webp"><img src="docs/screenshots/2-light.webp" alt="An overdue invoice with its balance due, line items and a partial payment." width="100%"></picture></td>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/3-dark.webp"><img src="docs/screenshots/3-light.webp" alt="A PDF invoice preview with the business name, client, line items, tax and balance." width="100%"></picture></td>
-  </tr>
-  <tr>
-    <td align="center">What you are owed</td>
-    <td align="center">Invoice and part payments</td>
-    <td align="center">The PDF you send</td>
+    <td width="33%"><img src="docs/pictures/1.webp" alt="Ledgerly: Invoices you are proud to send" width="100%"></td>
+    <td width="33%"><img src="docs/pictures/2.webp" alt="Ledgerly: See what you are owed" width="100%"></td>
+    <td width="33%"><img src="docs/pictures/3.webp" alt="Ledgerly: Keep track of part payments" width="100%"></td>
   </tr>
 </table>
 
@@ -42,14 +37,9 @@ Ledgerly is a free, open-source invoice maker for Android. Send a client a PDF i
 
 <table>
   <tr>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/4-dark.webp"><img src="docs/screenshots/4-light.webp" alt="The invoice list with draft, sent, overdue and paid invoices." width="100%"></picture></td>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/5-dark.webp"><img src="docs/screenshots/5-light.webp" alt="December expenses with totals by category." width="100%"></picture></td>
-    <td width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/6-dark.webp"><img src="docs/screenshots/6-light.webp" alt="A client's page with the total billed, the amount outstanding and their invoices." width="100%"></picture></td>
-  </tr>
-  <tr>
-    <td align="center">Every invoice by status</td>
-    <td align="center">Track your expenses</td>
-    <td align="center">Every client's history</td>
+    <td width="33%"><img src="docs/pictures/4.webp" alt="Ledgerly: Know who has paid" width="100%"></td>
+    <td width="33%"><img src="docs/pictures/5.webp" alt="Ledgerly: See what you really earn" width="100%"></td>
+    <td width="33%"><img src="docs/pictures/6.webp" alt="Ledgerly: Every client on one page" width="100%"></td>
   </tr>
 </table>
 
