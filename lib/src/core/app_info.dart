@@ -10,6 +10,9 @@ abstract final class AppInfo {
   static const String owner = 'MalicKAbdullah';
   static const String repo = 'ledgerly';
 
+  /// The history of what changed, shipped in the app.
+  static const String whatsNewAsset = 'assets/whats_new.md';
+
   static const String privacyBlurb =
       'Your business data stays on this device and is encrypted. '
       '$_networkUse';
