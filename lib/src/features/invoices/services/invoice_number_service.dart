@@ -7,6 +7,10 @@ import 'package:ledgerly/src/features/invoices/models/invoice.dart';
 /// deletions are never reused (max + 1 semantics). Invoices and estimates
 /// share the pattern but keep independent sequences via their prefixes.
 abstract final class InvoiceNumberService {
+  /// Fixed prefix for estimate numbers; independent of the invoice prefix
+  /// so the two sequences never collide.
+  static const String estimatePrefix = 'EST';
+
   static String next({
     required Iterable<Invoice> existing,
     required String prefix,

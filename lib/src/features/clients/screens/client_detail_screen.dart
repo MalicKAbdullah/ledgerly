@@ -52,15 +52,22 @@ final class _DetailBody extends ConsumerWidget {
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final invoiceCount = data.invoicesForClient(client.id).length;
+    final scheduleCount = data.recurringTemplates
+        .where((t) => t.clientId == client.id)
+        .length;
+    final goes = [
+      if (invoiceCount > 0) '$invoiceCount invoice(s)',
+      if (scheduleCount > 0) '$scheduleCount recurring schedule(s)',
+    ].join(' and ');
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete client?'),
         content: Text(
-          invoiceCount == 0
+          goes.isEmpty
               ? 'This will remove ${client.name}.'
-              : 'This will remove ${client.name} and their $invoiceCount '
-                    'invoice(s). This cannot be undone.',
+              : 'This will remove ${client.name} and their $goes. '
+                    'This cannot be undone.',
         ),
         actions: [
           TextButton(

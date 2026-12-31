@@ -73,9 +73,7 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _save() async {
     final taxBp = tryParseBasisPoints(_taxRate.text);
     setState(() {
-      _taxRateError = (taxBp == null || taxBp < 0)
-          ? 'Enter a rate like 7.5'
-          : null;
+      _taxRateError = taxBp == null ? 'Enter a rate like 7.5' : null;
     });
     if (_taxRateError != null) return;
 

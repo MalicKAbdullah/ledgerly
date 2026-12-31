@@ -3,6 +3,7 @@ import 'package:core_ui/core_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ledgerly/src/core/calendar.dart';
 import 'package:ledgerly/src/core/data/app_data.dart';
 import 'package:ledgerly/src/core/formats.dart';
 import 'package:ledgerly/src/core/money/money.dart';
@@ -60,12 +61,12 @@ final class _InvoiceEditorScreenState
         : data.invoiceById(widget.invoiceId!);
     _original = existing;
 
-    final today = DateTime.now();
+    final today = ref.read(clockProvider).now();
     _clientId = existing?.clientId ?? widget.clientId;
     _currency = existing?.currency ?? data.profile.defaultCurrency;
     _issueDate =
         existing?.issueDate ?? DateTime(today.year, today.month, today.day);
-    _dueDate = existing?.dueDate ?? _issueDate.add(const Duration(days: 14));
+    _dueDate = existing?.dueDate ?? addDays(_issueDate, 14);
     _items = List.of(existing?.items ?? const <LineItem>[]);
     _discountType = existing?.discountType ?? DiscountType.none;
     _template = existing?.template ?? data.profile.defaultTemplate;
@@ -85,12 +86,12 @@ final class _InvoiceEditorScreenState
   }
 
   Invoice _buildInvoice() {
+    // Saving refuses an invalid field; until then it counts for nothing in
+    // the preview.
     final taxBp = tryParseBasisPoints(_taxRate.text) ?? 0;
-    final discountValue = switch (_discountType) {
-      DiscountType.none => 0,
-      DiscountType.percent => tryParseBasisPoints(_discountValue.text) ?? 0,
-      DiscountType.fixed => _parseFixedDiscount(),
-    };
+    final discountValue =
+        tryParseDiscountValue(_discountValue.text, _discountType, _currency) ??
+        0;
 
     return Invoice(
       id: _original?.id ?? const Uuid().v4(),
@@ -114,21 +115,18 @@ final class _InvoiceEditorScreenState
     );
   }
 
-  int _parseFixedDiscount() {
-    try {
-      return Money.parse(_discountValue.text, _currency).minorUnits;
-    } on FormatException {
-      return 0;
-    }
-  }
-
   Future<void> _save() async {
     setState(() {
       _validationError = _clientId == null
           ? 'Select a client before saving.'
           : _items.isEmpty
           ? 'Add at least one line item.'
-          : null;
+          : taxDiscountError(
+              taxRate: _taxRate.text,
+              discount: _discountValue.text,
+              discountType: _discountType,
+              currency: _currency,
+            );
     });
     if (_validationError != null) return;
 

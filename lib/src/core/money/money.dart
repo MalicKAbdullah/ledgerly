@@ -54,6 +54,7 @@ final class Money implements Comparable<Money> {
   const Money.zero(this.currency) : minorUnits = 0;
 
   /// Parses a decimal string such as `"1234.50"` into exact minor units.
+  /// Separators are read as [parseScaled] describes.
   ///
   /// Digits beyond the currency's precision are rounded half-up.
   /// Throws [FormatException] for malformed input.
@@ -63,20 +64,44 @@ final class Money implements Comparable<Money> {
   /// Parses a decimal string into an integer scaled by 10^[digits].
   /// Digits beyond [digits] are rounded half-up (away from zero).
   /// Throws [FormatException] for malformed input.
+  ///
+  /// Both `.` and `,` are accepted as the decimal separator:
+  /// - when both occur, the last one is the decimal separator and the other
+  ///   groups the whole part (`1,234.56` and `1.234,56`);
+  /// - commas alone group when they split the digits as thousands
+  ///   (`1,234`) or lakhs (`1,23,456`), and otherwise a single comma is a
+  ///   decimal separator (`1,50`, `0,500`);
+  /// - a single dot is a decimal separator (`1.234`), several group
+  ///   thousands (`1.234.567`).
+  ///
+  /// `1,234` could also be a decimal; it reads as grouped because that is
+  /// how the app itself writes numbers.
   static int parseScaled(String input, int digits) {
-    final trimmed = input.trim().replaceAll(',', '');
-    final match = _decimalPattern.firstMatch(trimmed);
-    if (match == null || trimmed.isEmpty || trimmed == '-' || trimmed == '+') {
-      throw FormatException('Invalid amount: "$input"');
+    Never invalid() => throw FormatException('Invalid amount: "$input"');
+
+    var body = input.trim();
+    final negative = body.startsWith('-');
+    if (negative || body.startsWith('+')) body = body.substring(1);
+
+    final decimalAt = _decimalSeparatorAt(body);
+    var wholePart = decimalAt < 0 ? body : body.substring(0, decimalAt);
+    final fracPart = decimalAt < 0 ? '' : body.substring(decimalAt + 1);
+    if (decimalAt >= 0 && !_digits.hasMatch(fracPart)) invalid();
+
+    if (wholePart.contains(_separator)) {
+      final group = wholePart[wholePart.indexOf(_separator)];
+      if (decimalAt >= 0 && body[decimalAt] == group) invalid();
+      if (!_isGrouped(wholePart, group)) invalid();
+      wholePart = wholePart.replaceAll(group, '');
     }
-    final negative = match.group(1) == '-';
-    final wholePart = match.group(2) ?? '0';
-    final fracPart = match.group(3) ?? '';
-    if ((match.group(2) ?? '').isEmpty && fracPart.isEmpty) {
-      throw FormatException('Invalid amount: "$input"');
+    if (wholePart.isEmpty) {
+      if (fracPart.isEmpty) invalid();
+    } else if (!_digits.hasMatch(wholePart)) {
+      invalid();
     }
 
-    var scaled = int.parse(wholePart) * _pow10(digits);
+    var scaled =
+        int.parse(wholePart.isEmpty ? '0' : wholePart) * _pow10(digits);
     if (fracPart.isNotEmpty) {
       // Keep one extra digit to apply half-up rounding.
       final padded = fracPart.padRight(digits + 1, '0');
@@ -86,7 +111,29 @@ final class Money implements Comparable<Money> {
     return negative ? -scaled : scaled;
   }
 
-  static final RegExp _decimalPattern = RegExp(r'^([+-]?)(\d+)?(?:\.(\d+))?$');
+  /// Index of the decimal separator in [body], or -1 when it has none.
+  static int _decimalSeparatorAt(String body) {
+    final dot = body.lastIndexOf('.');
+    final comma = body.lastIndexOf(',');
+    if (dot >= 0 && comma >= 0) return dot > comma ? dot : comma;
+    final at = dot >= 0 ? dot : comma;
+    if (at < 0) return -1;
+    final separator = body[at];
+    if (body.indexOf(separator) != at) return -1;
+    return separator == ',' && _isGrouped(body, ',') ? -1 : at;
+  }
+
+  static bool _isGrouped(String whole, String separator) {
+    final s = RegExp.escape(separator);
+    final thousands = RegExp('^[1-9]\\d{0,2}($s\\d{3})+\$');
+    // Lakh grouping is written with commas only.
+    final lakhs = RegExp(r'^[1-9]\d?(,\d{2})+,\d{3}$');
+    return thousands.hasMatch(whole) ||
+        (separator == ',' && lakhs.hasMatch(whole));
+  }
+
+  static final RegExp _digits = RegExp(r'^\d+$');
+  static final RegExp _separator = RegExp('[.,]');
 
   final int minorUnits;
   final String currency;
@@ -200,13 +247,15 @@ final class Money implements Comparable<Money> {
 }
 
 /// Parses a human-entered percentage such as `"7.5"` into basis points
-/// (`750`). Returns null for malformed input. Rounds beyond 2 decimals.
+/// (`750`); empty means zero. Returns null for malformed or negative input.
+/// Rounds beyond 2 decimals.
 int? tryParseBasisPoints(String input) {
   final trimmed = input.trim().replaceAll('%', '');
   if (trimmed.isEmpty) return 0;
   try {
     // Percent with 2 decimals maps exactly onto basis points.
-    return Money.parseScaled(trimmed, 2);
+    final basisPoints = Money.parseScaled(trimmed, 2);
+    return basisPoints < 0 ? null : basisPoints;
   } on FormatException {
     return null;
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:ledgerly/src/features/invoices/models/invoice.dart';
 import 'package:ledgerly/src/features/invoices/models/invoice_template.dart';
+import 'package:ledgerly/src/features/recurring/services/recurring_materializer.dart';
 
 /// How often a recurring template fires.
 enum RecurrenceFrequency {
@@ -42,11 +43,12 @@ final class RecurringTemplate {
     this.dueInDays = 14,
     this.active = true,
     required this.nextRunDate,
+    this.settledUntil,
     required this.createdAt,
   });
 
   factory RecurringTemplate.fromJson(Map<String, dynamic> json) {
-    return RecurringTemplate(
+    final template = RecurringTemplate(
       id: json['id'] as String,
       clientId: json['clientId'] as String,
       currency: json['currency'] as String,
@@ -73,6 +75,12 @@ final class RecurringTemplate {
       active: json['active'] as bool? ?? true,
       nextRunDate: DateTime.parse(json['nextRunDate'] as String),
       createdAt: DateTime.parse(json['createdAt'] as String),
+    );
+    final settled = json['settledUntil'] as String?;
+    return template.copyWith(
+      settledUntil: settled == null
+          ? RecurringMaterializer.settledByNextRun(template)
+          : DateTime.parse(settled),
     );
   }
 
@@ -105,6 +113,11 @@ final class RecurringTemplate {
 
   /// The next date an invoice should be generated for.
   final DateTime nextRunDate;
+
+  /// Everything before this date is settled (invoiced, or skipped while
+  /// paused): no edit to the schedule may bill it. Null until a period is
+  /// settled.
+  final DateTime? settledUntil;
   final DateTime createdAt;
 
   /// Human-readable schedule, e.g. "Monthly on day 15" or "Every 3 months".
@@ -137,6 +150,7 @@ final class RecurringTemplate {
     int? dueInDays,
     bool? active,
     DateTime? nextRunDate,
+    DateTime? settledUntil,
   }) {
     return RecurringTemplate(
       id: id,
@@ -156,6 +170,7 @@ final class RecurringTemplate {
       dueInDays: dueInDays ?? this.dueInDays,
       active: active ?? this.active,
       nextRunDate: nextRunDate ?? this.nextRunDate,
+      settledUntil: settledUntil ?? this.settledUntil,
       createdAt: createdAt,
     );
   }
@@ -178,6 +193,7 @@ final class RecurringTemplate {
     'dueInDays': dueInDays,
     'active': active,
     'nextRunDate': nextRunDate.toIso8601String(),
+    'settledUntil': settledUntil?.toIso8601String(),
     'createdAt': createdAt.toIso8601String(),
   };
 }

@@ -9,6 +9,7 @@ import 'package:ledgerly/src/features/clients/models/client.dart';
 import 'package:ledgerly/src/features/estimates/models/estimate.dart';
 import 'package:ledgerly/src/features/expenses/models/expense.dart';
 import 'package:ledgerly/src/features/invoices/models/invoice.dart';
+import 'package:ledgerly/src/features/invoices/services/invoice_number_service.dart';
 import 'package:ledgerly/src/features/recurring/models/recurring_template.dart';
 
 /// Why a backup could not be read.
@@ -129,7 +130,63 @@ final class BackupService {
   /// the backup are added, id clashes keep whichever side was touched more
   /// recently (ties keep the current data). The business profile always
   /// stays as it is on this device; use Replace to take the backup's.
+  ///
+  /// Both sides number documents independently, so this device's documents
+  /// keep their numbers and an incoming one that collides takes the next
+  /// free number.
   static AppData merge(AppData existing, AppData imported) {
+    final merged = _mergeRecords(existing, imported);
+
+    final invoiceNumbers = _uniqueNumbers(
+      local: {for (final i in existing.invoices) i.id: i.number},
+      merged: {for (final i in merged.invoices) i.id: i.number},
+      prefix: existing.profile.invoicePrefix,
+      year: {for (final i in merged.invoices) i.id: i.issueDate.year},
+    );
+    final estimateNumbers = _uniqueNumbers(
+      local: {for (final e in existing.estimates) e.id: e.number},
+      merged: {for (final e in merged.estimates) e.id: e.number},
+      prefix: InvoiceNumberService.estimatePrefix,
+      year: {for (final e in merged.estimates) e.id: e.issueDate.year},
+    );
+
+    return merged.copyWith(
+      invoices: [
+        for (final i in merged.invoices)
+          i.copyWith(number: invoiceNumbers[i.id]),
+      ],
+      estimates: [
+        for (final e in merged.estimates)
+          e.copyWith(
+            number: estimateNumbers[e.id],
+            convertedInvoiceNumber: invoiceNumbers[e.convertedInvoiceId],
+          ),
+      ],
+    );
+  }
+
+  /// The number each merged document ends up with, by id.
+  static Map<String, String> _uniqueNumbers({
+    required Map<String, String> local,
+    required Map<String, String> merged,
+    required String prefix,
+    required Map<String, int> year,
+  }) {
+    final numbers = {...merged, for (final id in merged.keys) id: ?local[id]};
+    final taken = local.values.toSet();
+    for (final id in merged.keys) {
+      if (local.containsKey(id) || taken.add(numbers[id]!)) continue;
+      numbers[id] = InvoiceNumberService.nextNumber(
+        existingNumbers: [...taken, ...numbers.values],
+        prefix: prefix,
+        year: year[id]!,
+      );
+      taken.add(numbers[id]!);
+    }
+    return numbers;
+  }
+
+  static AppData _mergeRecords(AppData existing, AppData imported) {
     return existing.copyWith(
       clients: mergeById<Client>(
         existing.clients,

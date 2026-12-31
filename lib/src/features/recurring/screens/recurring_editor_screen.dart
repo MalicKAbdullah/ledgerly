@@ -74,8 +74,10 @@ final class _RecurringEditorScreenState
         ? null
         : data.invoiceById(widget.fromInvoiceId!);
 
-    final today = DateTime.now();
-    _clientId = existing?.clientId ?? sourceInvoice?.clientId;
+    final today = ref.read(clockProvider).now();
+    // An invoice can outlive its client; a schedule cannot.
+    final clientId = existing?.clientId ?? sourceInvoice?.clientId;
+    _clientId = clientId == null ? null : data.clientById(clientId)?.id;
     _currency =
         existing?.currency ??
         sourceInvoice?.currency ??
@@ -115,12 +117,6 @@ final class _RecurringEditorScreenState
     _dueInDays.text = (existing?.dueInDays ?? 14).toString();
   }
 
-  bool _scheduleChanged(RecurringTemplate original) =>
-      original.frequency != _frequency ||
-      original.dayOfMonth != _parsedDayOfMonth ||
-      original.intervalMonths != _parsedIntervalMonths ||
-      original.startDate != _startDate;
-
   int get _parsedDayOfMonth =>
       (int.tryParse(_dayOfMonth.text.trim()) ?? 1).clamp(1, 31);
 
@@ -132,22 +128,13 @@ final class _RecurringEditorScreenState
 
   RecurringTemplate _buildTemplate() {
     final original = _original;
-    final taxBp = tryParseBasisPoints(_taxRate.text) ?? 0;
-    final discountValue = switch (_discountType) {
-      DiscountType.none => 0,
-      DiscountType.percent => tryParseBasisPoints(_discountValue.text) ?? 0,
-      DiscountType.fixed => _parseFixedDiscount(),
-    };
-
-    // Schedule edits recompute the next run from the (new) start date;
-    // otherwise the advanced date is preserved so no periods re-generate.
-    final nextRunDate = (original != null && !_scheduleChanged(original))
-        ? original.nextRunDate
-        : RecurringMaterializer.firstRunDate(
-            frequency: _frequency,
-            startDate: _startDate,
-            dayOfMonth: _parsedDayOfMonth,
-          );
+    // Only reached once [_save] has validated both fields.
+    final taxBp = tryParseBasisPoints(_taxRate.text)!;
+    final discountValue = tryParseDiscountValue(
+      _discountValue.text,
+      _discountType,
+      _currency,
+    )!;
 
     return RecurringTemplate(
       id: original?.id ?? const Uuid().v4(),
@@ -166,17 +153,17 @@ final class _RecurringEditorScreenState
       endDate: _endDate,
       dueInDays: _parsedDueInDays,
       active: _active,
-      nextRunDate: nextRunDate,
+      // Saving moves the next run of an edited schedule.
+      nextRunDate:
+          original?.nextRunDate ??
+          RecurringMaterializer.firstRunDate(
+            frequency: _frequency,
+            startDate: _startDate,
+            dayOfMonth: _parsedDayOfMonth,
+          ),
+      settledUntil: original?.settledUntil,
       createdAt: original?.createdAt ?? DateTime.now(),
     );
-  }
-
-  int _parseFixedDiscount() {
-    try {
-      return Money.parse(_discountValue.text, _currency).minorUnits;
-    } on FormatException {
-      return 0;
-    }
   }
 
   Future<void> _save() async {
@@ -185,7 +172,12 @@ final class _RecurringEditorScreenState
           ? 'Select a client before saving.'
           : _items.isEmpty
           ? 'Add at least one line item.'
-          : null;
+          : taxDiscountError(
+              taxRate: _taxRate.text,
+              discount: _discountValue.text,
+              discountType: _discountType,
+              currency: _currency,
+            );
     });
     if (_validationError != null) return;
 

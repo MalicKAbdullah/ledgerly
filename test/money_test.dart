@@ -249,4 +249,53 @@ void main() {
       expect(formatQuantityMilli(2000), '2');
     });
   });
+
+  group('decimal and grouping separators', () {
+    test('commas that split thousands or lakhs group', () {
+      expect(Money.parse('1,234', 'USD').minorUnits, 123400);
+      expect(Money.parse('1,234.56', 'USD').minorUnits, 123456);
+      expect(Money.parse('12,345,678', 'USD').minorUnits, 1234567800);
+      expect(Money.parse('1,23,456.50', 'INR').minorUnits, 12345650);
+      expect(Money.parse('1,250', 'KWD').minorUnits, 1250000);
+    });
+
+    test('a comma that cannot group is a decimal separator', () {
+      expect(Money.parse('1,50', 'EUR').minorUnits, 150);
+      expect(Money.parse('-1,5', 'EUR').minorUnits, -150);
+      expect(Money.parse(',5', 'EUR').minorUnits, 50);
+      expect(Money.parse('0,500', 'EUR').minorUnits, 50);
+      expect(Money.parse('1234,567', 'EUR').minorUnits, 123457);
+      expect(tryParseBasisPoints('7,5'), 750);
+      expect(tryParseQuantityMilli('1,5'), 1500);
+    });
+
+    test('dots group when a comma follows or there are several', () {
+      expect(Money.parse('1.234,56', 'EUR').minorUnits, 123456);
+      expect(Money.parse('1.234.567', 'EUR').minorUnits, 123456700);
+      expect(Money.parse('1.234', 'KWD').minorUnits, 1234);
+    });
+
+    test('rejects separators that fit no reading', () {
+      for (final bad in [
+        '1,00,00',
+        '1,234.5,6',
+        '1.23,4.5',
+        '12.34.56',
+        '1,5,',
+        '5,',
+        ',',
+        '1,234,56',
+      ]) {
+        expect(
+          () => Money.parse(bad, 'USD'),
+          throwsFormatException,
+          reason: 'should reject "$bad"',
+        );
+      }
+    });
+
+    test('a negative percentage is not a rate', () {
+      expect(tryParseBasisPoints('-5'), isNull);
+    });
+  });
 }

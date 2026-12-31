@@ -24,13 +24,15 @@ final class AppData {
   });
 
   factory AppData.fromJson(Map<String, dynamic> json) {
+    final clients = (json['clients'] as List<dynamic>? ?? const <dynamic>[])
+        .map((e) => Client.fromJson(e as Map<String, dynamic>))
+        .toList();
+    final clientIds = {for (final client in clients) client.id};
     return AppData(
       profile: BusinessProfile.fromJson(
         json['profile'] as Map<String, dynamic>? ?? const <String, dynamic>{},
       ),
-      clients: (json['clients'] as List<dynamic>? ?? const <dynamic>[])
-          .map((e) => Client.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      clients: clients,
       invoices: (json['invoices'] as List<dynamic>? ?? const <dynamic>[])
           .map((e) => Invoice.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -40,9 +42,12 @@ final class AppData {
       estimates: (json['estimates'] as List<dynamic>? ?? const <dynamic>[])
           .map((e) => Estimate.fromJson(e as Map<String, dynamic>))
           .toList(),
+      // A schedule whose client is gone has nobody to bill. Stored data may
+      // hold one, and loading it would keep it generating invoices.
       recurringTemplates:
           (json['recurringTemplates'] as List<dynamic>? ?? const <dynamic>[])
               .map((e) => RecurringTemplate.fromJson(e as Map<String, dynamic>))
+              .where((t) => clientIds.contains(t.clientId))
               .toList(),
     );
   }

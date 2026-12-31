@@ -6,6 +6,42 @@ import 'package:ledgerly/src/features/clients/models/client.dart';
 import 'package:ledgerly/src/features/invoices/models/invoice.dart';
 import 'package:ledgerly/src/features/invoices/services/invoice_calculator.dart';
 
+/// The stored value of the discount field: basis points for a percentage,
+/// minor units for a fixed amount, zero when empty or there is no discount.
+/// Null for malformed or negative input.
+int? tryParseDiscountValue(String text, DiscountType type, String currency) {
+  switch (type) {
+    case DiscountType.none:
+      return 0;
+    case DiscountType.percent:
+      return tryParseBasisPoints(text);
+    case DiscountType.fixed:
+      if (text.trim().isEmpty) return 0;
+      try {
+        final amount = Money.parse(text, currency);
+        return amount.isNegative ? null : amount.minorUnits;
+      } on FormatException {
+        return null;
+      }
+  }
+}
+
+/// Why a form's tax and discount cannot be saved, or null when they can.
+String? taxDiscountError({
+  required String taxRate,
+  required String discount,
+  required DiscountType discountType,
+  required String currency,
+}) {
+  if (tryParseBasisPoints(taxRate) == null) return 'Enter a tax rate like 7.5';
+  if (tryParseDiscountValue(discount, discountType, currency) != null) {
+    return null;
+  }
+  return discountType == DiscountType.fixed
+      ? 'Enter a discount like 50.00'
+      : 'Enter a discount like 10';
+}
+
 /// Form building blocks for the invoice editor, split out to keep the
 /// screen readable.
 final class ClientDropdown extends StatelessWidget {
@@ -36,6 +72,12 @@ final class ClientDropdown extends StatelessWidget {
                 : 'Select a client',
           ),
           items: [
+            // An invoice or estimate keeps the id of a deleted client.
+            if (selectedId != null && clients.every((c) => c.id != selectedId))
+              DropdownMenuItem(
+                value: selectedId,
+                child: const Text('Deleted client'),
+              ),
             for (final client in clients)
               DropdownMenuItem(
                 value: client.id,
