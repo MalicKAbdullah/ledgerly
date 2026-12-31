@@ -215,6 +215,13 @@ final class _ExpenseFormState extends State<_ExpenseForm> {
             hint: const Text('Not linked to a client'),
             items: [
               const DropdownMenuItem<String?>(child: Text('No client')),
+              // An expense keeps the id of a deleted client.
+              if (_clientId != null &&
+                  widget.clients.every((c) => c.id != _clientId))
+                DropdownMenuItem<String?>(
+                  value: _clientId,
+                  child: const Text('Deleted client'),
+                ),
               for (final client in widget.clients)
                 DropdownMenuItem<String?>(
                   value: client.id,

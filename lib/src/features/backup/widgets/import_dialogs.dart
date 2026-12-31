@@ -4,14 +4,36 @@ import 'package:flutter/material.dart';
 enum ImportMode { merge, replace }
 
 /// Passphrase prompt used when opening a backup file.
-Future<String?> promptBackupPassphrase(BuildContext context) {
-  final controller = TextEditingController();
-  return showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
+Future<String?> promptBackupPassphrase(BuildContext context) =>
+    showDialog<String>(
+      context: context,
+      builder: (context) => const _PassphraseDialog(),
+    );
+
+/// Owns the field's controller, which the dialog still uses while it animates
+/// closed, after the prompt's future has completed.
+final class _PassphraseDialog extends StatefulWidget {
+  const _PassphraseDialog();
+
+  @override
+  State<_PassphraseDialog> createState() => _PassphraseDialogState();
+}
+
+final class _PassphraseDialogState extends State<_PassphraseDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
       title: const Text('Backup passphrase'),
       content: TextField(
-        controller: controller,
+        controller: _controller,
         autofocus: true,
         obscureText: true,
         textInputAction: TextInputAction.done,
@@ -24,12 +46,12 @@ Future<String?> promptBackupPassphrase(BuildContext context) {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(controller.text),
+          onPressed: () => Navigator.of(context).pop(_controller.text),
           child: const Text('Open'),
         ),
       ],
-    ),
-  ).whenComplete(controller.dispose);
+    );
+  }
 }
 
 /// Shows what the backup contains and asks how to apply it.

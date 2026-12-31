@@ -7,6 +7,7 @@ import 'package:ledgerly/src/core/data/app_data.dart';
 import 'package:ledgerly/src/core/providers.dart';
 import 'package:ledgerly/src/core/widgets/async_view.dart';
 import 'package:ledgerly/src/core/widgets/filter_bar.dart';
+import 'package:ledgerly/src/core/widgets/sliver_row_group.dart';
 import 'package:ledgerly/src/features/estimates/models/estimate.dart';
 import 'package:ledgerly/src/features/estimates/widgets/estimate_widgets.dart';
 
@@ -74,19 +75,21 @@ final class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                                   'estimates convert to invoices in one tap.'
                             : null,
                       )
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.gutter,
-                          AppSpacing.xs,
-                          AppSpacing.gutter,
-                          96,
-                        ),
-                        children: [
-                          RowGroup(
-                            separatorIndent: AppSpacing.md,
-                            children: [
-                              for (final estimate in estimates)
-                                EstimateTile(
+                    : CustomScrollView(
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.gutter,
+                              AppSpacing.xs,
+                              AppSpacing.gutter,
+                              96,
+                            ),
+                            sliver: SliverRowGroup(
+                              separatorIndent: AppSpacing.md,
+                              itemCount: estimates.length,
+                              itemBuilder: (context, index) {
+                                final estimate = estimates[index];
+                                return EstimateTile(
                                   estimate: estimate,
                                   clientName:
                                       data
@@ -96,8 +99,9 @@ final class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                                   onTap: () => context.go(
                                     '/invoices/estimates/${estimate.id}',
                                   ),
-                                ),
-                            ],
+                                );
+                              },
+                            ),
                           ),
                         ],
                       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:ledgerly/src/core/calendar.dart';
 import 'package:ledgerly/src/features/invoices/models/invoice.dart';
 import 'package:ledgerly/src/features/invoices/services/invoice_number_service.dart';
 import 'package:ledgerly/src/features/recurring/models/recurring_template.dart';
@@ -74,9 +75,12 @@ abstract final class RecurringMaterializer {
       }
 
       updatedTemplates.add(
-        next == _dateOnly(template.nextRunDate)
+        count == 0
             ? template
-            : template.copyWith(nextRunDate: next),
+            : template.copyWith(
+                nextRunDate: next,
+                settledUntil: _periodStart(template.frequency, next),
+              ),
       );
     }
 
@@ -96,18 +100,93 @@ abstract final class RecurringMaterializer {
   static DateTime advance(RecurringTemplate template, DateTime from) {
     switch (template.frequency) {
       case RecurrenceFrequency.weekly:
-        return DateTime(from.year, from.month, from.day + 7);
+        return addDays(from, 7);
       case RecurrenceFrequency.monthly:
-        final interval = template.intervalMonths < 1
-            ? 1
-            : template.intervalMonths;
         return clampToMonth(
           from.year,
-          from.month + interval,
+          from.month + _interval(template),
           template.dayOfMonth,
         );
     }
   }
+
+  /// The first run of [template]'s current schedule that falls in no settled
+  /// period.
+  static DateTime firstUnsettledRun(RecurringTemplate template) =>
+      _firstRunOnOrAfter(template, template.settledUntil ?? template.startDate);
+
+  /// [template] as it is when switched back on at [now]: runs that came due
+  /// while it was paused (today's included) are skipped and settled.
+  static RecurringTemplate resume(RecurringTemplate template, DateTime now) {
+    final today = _dateOnly(now);
+    if (_dateOnly(template.nextRunDate).isAfter(today)) return template;
+    final next = _firstRunOnOrAfter(template, addDays(today, 1));
+    return template.copyWith(
+      nextRunDate: next,
+      settledUntil: _periodStart(template.frequency, next),
+    );
+  }
+
+  /// What a template's `nextRunDate` alone says is settled, for one stored
+  /// without `settledUntil`: a next run past the first one means every
+  /// earlier period has been dealt with.
+  static DateTime? settledByNextRun(RecurringTemplate template) {
+    final next = _dateOnly(template.nextRunDate);
+    final first = firstRunDate(
+      frequency: template.frequency,
+      startDate: template.startDate,
+      dayOfMonth: template.dayOfMonth,
+    );
+    return next.isAfter(first) ? _periodStart(template.frequency, next) : null;
+  }
+
+  /// Where the period billed by a run on [run] begins. A monthly schedule
+  /// bills calendar months, so moving its day within a billed month must not
+  /// bill that month again.
+  static DateTime _periodStart(RecurrenceFrequency frequency, DateTime run) =>
+      switch (frequency) {
+        RecurrenceFrequency.weekly => _dateOnly(run),
+        RecurrenceFrequency.monthly => DateTime(run.year, run.month),
+      };
+
+  static DateTime _firstRunOnOrAfter(
+    RecurringTemplate template,
+    DateTime date,
+  ) {
+    final first = firstRunDate(
+      frequency: template.frequency,
+      startDate: template.startDate,
+      dayOfMonth: template.dayOfMonth,
+    );
+    final from = _dateOnly(date);
+    if (!from.isAfter(first)) return first;
+    switch (template.frequency) {
+      case RecurrenceFrequency.weekly:
+        final weeks = (daysBetween(first, from) + 6) ~/ 7;
+        return addDays(first, weeks * 7);
+      case RecurrenceFrequency.monthly:
+        final interval = _interval(template);
+        final months = (from.year - first.year) * 12 + from.month - first.month;
+        final step = months ~/ interval * interval;
+        DateTime runAt(int offset) =>
+            clampToMonth(first.year, first.month + offset, template.dayOfMonth);
+        final candidate = runAt(step);
+        return candidate.isBefore(from) ? runAt(step + interval) : candidate;
+    }
+  }
+
+  static int _interval(RecurringTemplate template) =>
+      template.intervalMonths < 1 ? 1 : template.intervalMonths;
+
+  /// The invoice [template]'s next run produces, without a number or ids:
+  /// what the schedule's amounts are computed from.
+  static Invoice previewInvoice(RecurringTemplate template) => _materialize(
+    template,
+    template.nextRunDate,
+    '',
+    () => '',
+    template.createdAt,
+  );
 
   /// The first run date for a schedule starting at [startDate]: weekly
   /// starts on the start date itself; monthly on the anchor day of the
@@ -149,11 +228,7 @@ abstract final class RecurringMaterializer {
       clientId: template.clientId,
       currency: template.currency,
       issueDate: issueDate,
-      dueDate: DateTime(
-        issueDate.year,
-        issueDate.month,
-        issueDate.day + template.dueInDays,
-      ),
+      dueDate: addDays(issueDate, template.dueInDays),
       items: [
         for (final item in template.items)
           LineItem(

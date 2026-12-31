@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ledgerly/src/core/calendar.dart';
 import 'package:ledgerly/src/core/data/app_data.dart';
 import 'package:ledgerly/src/core/providers.dart';
 import 'package:ledgerly/src/features/backup/services/backup_service.dart';
@@ -89,12 +90,15 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
     await _commit(_data.copyWith(clients: clients));
   }
 
-  /// Deletes a client and all of their invoices.
+  /// Deletes a client with all of their invoices and recurring schedules.
   Future<void> deleteClient(String clientId) async {
     await _commit(
       _data.copyWith(
         clients: _data.clients.where((c) => c.id != clientId).toList(),
         invoices: _data.invoices.where((i) => i.clientId != clientId).toList(),
+        recurringTemplates: _data.recurringTemplates
+            .where((t) => t.clientId != clientId)
+            .toList(),
       ),
     );
   }
@@ -102,7 +106,8 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
   // -- Invoices -----------------------------------------------------------
 
   /// Inserts or updates an invoice. New invoices (empty [Invoice.number])
-  /// get the next per-year sequence number based on their issue date.
+  /// get the next per-year sequence number based on their issue date. An
+  /// edit that changes what is owed moves the invoice to or from `paid`.
   Future<Invoice> saveInvoice(Invoice invoice) async {
     var toSave = invoice;
     if (toSave.number.isEmpty) {
@@ -115,8 +120,9 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
       );
     }
 
-    final exists = _data.invoices.any((i) => i.id == toSave.id);
-    final invoices = exists
+    final previous = _data.invoiceById(toSave.id);
+    if (previous != null) toSave = _settle(previous, toSave);
+    final invoices = previous != null
         ? [for (final i in _data.invoices) i.id == toSave.id ? toSave : i]
         : [..._data.invoices, toSave];
     await _commit(_data.copyWith(invoices: invoices));
@@ -136,9 +142,9 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
     if (source == null) {
       throw StateError('Invoice not found: $invoiceId');
     }
-    final now = DateTime.now();
+    final now = ref.read(clockProvider).now();
     final today = DateTime(now.year, now.month, now.day);
-    final term = source.dueDate.difference(source.issueDate);
+    final term = daysBetween(source.issueDate, source.dueDate);
 
     final copy = Invoice(
       id: _uuid.v4(),
@@ -150,7 +156,7 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
       clientId: source.clientId,
       currency: source.currency,
       issueDate: today,
-      dueDate: today.add(term),
+      dueDate: addDays(today, term),
       items: [
         for (final item in source.items)
           LineItem(
@@ -193,10 +199,6 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
 
   // -- Estimates ------------------------------------------------------------
 
-  /// Fixed prefix for estimate numbers; independent of the invoice prefix
-  /// so the two sequences never collide.
-  static const String estimatePrefix = 'EST';
-
   /// Inserts or updates an estimate. New estimates (empty number) get the
   /// next per-year `EST-YYYY-NNNN` sequence based on their issue date.
   Future<Estimate> saveEstimate(Estimate estimate) async {
@@ -205,7 +207,7 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
       toSave = toSave.copyWith(
         number: InvoiceNumberService.nextNumber(
           existingNumbers: _data.estimates.map((e) => e.number),
-          prefix: estimatePrefix,
+          prefix: InvoiceNumberService.estimatePrefix,
           year: toSave.issueDate.year,
         ),
       );
@@ -251,21 +253,21 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
   Future<Estimate> duplicateEstimate(String estimateId) async {
     final source = _data.estimateById(estimateId);
     if (source == null) throw StateError('Estimate not found: $estimateId');
-    final now = DateTime.now();
+    final now = ref.read(clockProvider).now();
     final today = DateTime(now.year, now.month, now.day);
-    final validity = source.validUntil.difference(source.issueDate);
+    final validity = daysBetween(source.issueDate, source.validUntil);
 
     final copy = Estimate(
       id: _uuid.v4(),
       number: InvoiceNumberService.nextNumber(
         existingNumbers: _data.estimates.map((e) => e.number),
-        prefix: estimatePrefix,
+        prefix: InvoiceNumberService.estimatePrefix,
         year: today.year,
       ),
       clientId: source.clientId,
       currency: source.currency,
       issueDate: today,
-      validUntil: today.add(validity),
+      validUntil: addDays(today, validity),
       items: [
         for (final item in source.items)
           LineItem(
@@ -294,7 +296,7 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
     final estimate = _data.estimateById(estimateId);
     if (estimate == null) throw StateError('Estimate not found: $estimateId');
 
-    final now = DateTime.now();
+    final now = ref.read(clockProvider).now();
     final today = DateTime(now.year, now.month, now.day);
     final invoice = Invoice(
       id: _uuid.v4(),
@@ -306,7 +308,7 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
       clientId: estimate.clientId,
       currency: estimate.currency,
       issueDate: today,
-      dueDate: today.add(const Duration(days: 14)),
+      dueDate: addDays(today, 14),
       items: [
         for (final item in estimate.items)
           LineItem(
@@ -365,23 +367,37 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
   // -- Recurring templates ----------------------------------------------------
 
   /// Inserts or updates a recurring template, then immediately materializes
-  /// anything already due (e.g. a start date of today).
+  /// anything already due (e.g. a start date of today). A changed schedule
+  /// continues after the settled periods, and switching a paused one back on
+  /// skips what came due meanwhile.
   Future<RecurringTemplate> saveRecurringTemplate(
     RecurringTemplate template,
   ) async {
-    final exists = _data.recurringTemplates.any((t) => t.id == template.id);
-    final templates = exists
+    final now = ref.read(clockProvider).now();
+    final previous = _data.recurringTemplateById(template.id);
+    var toSave = template;
+    if (previous != null) {
+      if (_rescheduled(previous, toSave)) {
+        toSave = toSave.copyWith(
+          nextRunDate: RecurringMaterializer.firstUnsettledRun(toSave),
+        );
+      }
+      if (!previous.active && toSave.active) {
+        toSave = RecurringMaterializer.resume(toSave, now);
+      }
+    }
+    final templates = previous != null
         ? [
             for (final t in _data.recurringTemplates)
-              t.id == template.id ? template : t,
+              t.id == toSave.id ? toSave : t,
           ]
-        : [..._data.recurringTemplates, template];
+        : [..._data.recurringTemplates, toSave];
 
     final result = RecurringMaterializer.run(
       templates: templates,
       existingInvoices: _data.invoices,
       invoicePrefix: _data.profile.invoicePrefix,
-      now: ref.read(clockProvider).now(),
+      now: now,
       newId: _uuid.v4,
     );
     await _commit(
@@ -390,7 +406,7 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
         recurringTemplates: result.updatedTemplates,
       ),
     );
-    return _data.recurringTemplateById(template.id) ?? template;
+    return _data.recurringTemplateById(toSave.id)!;
   }
 
   Future<void> deleteRecurringTemplate(String templateId) => _commit(
@@ -401,33 +417,11 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
     ),
   );
 
-  /// Pause (false) or resume (true) a schedule. Resuming skips everything
-  /// that came due while paused — the next run moves to the first
-  /// occurrence after today, so no surprise catch-up invoices appear.
+  /// Pause (false) or resume (true) a schedule.
   Future<void> setRecurringActive(String templateId, bool active) async {
     final template = _data.recurringTemplateById(templateId);
     if (template == null) return;
-
-    var updated = template.copyWith(active: active);
-    if (active) {
-      final today = ref.read(clockProvider).now();
-      var next = updated.nextRunDate;
-      var guard = 0;
-      while (!next.isAfter(today) &&
-          guard < RecurringMaterializer.maxCatchUpPerTemplate) {
-        next = RecurringMaterializer.advance(updated, next);
-        guard++;
-      }
-      updated = updated.copyWith(nextRunDate: next);
-    }
-    await _commit(
-      _data.copyWith(
-        recurringTemplates: [
-          for (final t in _data.recurringTemplates)
-            t.id == templateId ? updated : t,
-        ],
-      ),
-    );
+    await saveRecurringTemplate(template.copyWith(active: active));
   }
 
   // -- Payments -------------------------------------------------------------
@@ -496,6 +490,31 @@ final class AppDataNotifier extends AsyncNotifier<AppData> {
       ),
     );
   }
+}
+
+bool _rescheduled(RecurringTemplate before, RecurringTemplate after) =>
+    before.frequency != after.frequency ||
+    before.dayOfMonth != after.dayOfMonth ||
+    before.intervalMonths != after.intervalMonths ||
+    before.startDate != after.startDate;
+
+/// The status an edit leaves [after] in. Money received that covers the new
+/// total settles it; a total raised past what was received reopens it. A
+/// manual "mark as paid" stands while the total does not grow.
+Invoice _settle(Invoice before, Invoice after) {
+  if (after.status == InvoiceStatus.paid) {
+    final grew =
+        InvoiceCalculator.calculate(after).total >
+        InvoiceCalculator.calculate(before).total;
+    return grew && _hasOpenBalance(after)
+        ? after.withStatus(InvoiceStatus.sent, DateTime.now())
+        : after;
+  }
+  if (after.payments.isEmpty || _hasOpenBalance(after)) return after;
+  final paidOn = after.payments
+      .map((p) => p.date)
+      .reduce((a, b) => a.isAfter(b) ? a : b);
+  return after.withStatus(InvoiceStatus.paid, paidOn);
 }
 
 /// Paid → sent reversal check: a settled invoice's balance is defined as

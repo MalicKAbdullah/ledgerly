@@ -28,6 +28,9 @@ jobs:
       - name: Analyze (zero tolerance)
         run: dart analyze --fatal-infos
       - name: Test
+        # The calendar-date tests need a zone that changes its clocks.
+        env:
+          TZ: Europe/London
         run: flutter test
       - name: Test store build (no update requests)
         run: flutter test --dart-define=OFFLYNE_STORE=fdroid test/store_build_test.dart

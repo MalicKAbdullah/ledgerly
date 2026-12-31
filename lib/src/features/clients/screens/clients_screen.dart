@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ledgerly/src/core/data/app_data.dart';
 import 'package:ledgerly/src/core/providers.dart';
 import 'package:ledgerly/src/core/widgets/async_view.dart';
+import 'package:ledgerly/src/core/widgets/sliver_row_group.dart';
 
 final class ClientsScreen extends ConsumerStatefulWidget {
   const ClientsScreen({super.key});
@@ -54,6 +55,15 @@ final class _ClientsScreenState extends ConsumerState<ClientsScreen> {
             );
           }
 
+          final invoiceCounts = <String, int>{};
+          for (final invoice in data.invoices) {
+            invoiceCounts.update(
+              invoice.clientId,
+              (count) => count + 1,
+              ifAbsent: () => 1,
+            );
+          }
+
           return Column(
             children: [
               Padding(
@@ -76,18 +86,20 @@ final class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                         title: 'No matches',
                         message: 'No clients match your search.',
                       )
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.gutter,
-                          AppSpacing.xs,
-                          AppSpacing.gutter,
-                          96,
-                        ),
-                        children: [
-                          RowGroup(
-                            children: [
-                              for (final client in clients)
-                                AppListRow(
+                    : CustomScrollView(
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.gutter,
+                              AppSpacing.xs,
+                              AppSpacing.gutter,
+                              96,
+                            ),
+                            sliver: SliverRowGroup(
+                              itemCount: clients.length,
+                              itemBuilder: (context, index) {
+                                final client = clients[index];
+                                return AppListRow(
                                   onTap: () =>
                                       context.go('/clients/${client.id}'),
                                   leading: IconBadge(
@@ -101,12 +113,12 @@ final class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                                       ? null
                                       : client.company,
                                   trailingSubtitle: _invoiceCount(
-                                    data,
-                                    client.id,
+                                    invoiceCounts[client.id],
                                   ),
                                   showChevron: true,
-                                ),
-                            ],
+                                );
+                              },
+                            ),
                           ),
                         ],
                       ),
@@ -118,8 +130,6 @@ final class _ClientsScreenState extends ConsumerState<ClientsScreen> {
     );
   }
 
-  String _invoiceCount(AppData data, String clientId) {
-    final count = data.invoicesForClient(clientId).length;
-    return count == 1 ? '1 invoice' : '$count invoices';
-  }
+  String _invoiceCount(int? count) =>
+      count == 1 ? '1 invoice' : '${count ?? 0} invoices';
 }

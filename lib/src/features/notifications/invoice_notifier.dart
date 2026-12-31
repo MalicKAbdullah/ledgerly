@@ -1,5 +1,6 @@
 import 'package:core_notify/core_notify.dart';
 import 'package:core_storage/core_storage.dart';
+import 'package:ledgerly/src/core/calendar.dart';
 import 'package:ledgerly/src/core/data/app_data.dart';
 import 'package:ledgerly/src/features/invoices/models/invoice.dart';
 
@@ -30,18 +31,12 @@ class InvoiceNotifier {
 
     var overdue = 0;
     var dueSoon = 0;
-    final today = DateTime(now.year, now.month, now.day);
     for (final inv in data.invoices) {
       if (inv.status != InvoiceStatus.sent) continue;
       if (inv.isOverdue(now)) {
         overdue++;
       } else {
-        final due = DateTime(
-          inv.dueDate.year,
-          inv.dueDate.month,
-          inv.dueDate.day,
-        );
-        final days = due.difference(today).inDays;
+        final days = daysBetween(now, inv.dueDate);
         if (days >= 0 && days <= 2) dueSoon++;
       }
     }

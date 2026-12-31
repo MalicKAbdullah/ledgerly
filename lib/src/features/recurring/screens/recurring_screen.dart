@@ -9,7 +9,9 @@ import 'package:ledgerly/src/core/money/money.dart';
 import 'package:ledgerly/src/core/providers.dart';
 import 'package:ledgerly/src/core/widgets/amount_text.dart';
 import 'package:ledgerly/src/core/widgets/async_view.dart';
+import 'package:ledgerly/src/features/invoices/services/invoice_calculator.dart';
 import 'package:ledgerly/src/features/recurring/models/recurring_template.dart';
+import 'package:ledgerly/src/features/recurring/services/recurring_materializer.dart';
 
 /// Manage recurring schedules: pause/resume, edit, delete, next run.
 final class RecurringScreen extends ConsumerWidget {
@@ -75,13 +77,9 @@ final class _TemplateTile extends ConsumerWidget {
   final RecurringTemplate template;
   final String clientName;
 
-  Money _perRunTotal() {
-    var subtotal = Money.zero(template.currency);
-    for (final item in template.items) {
-      subtotal += item.total(template.currency);
-    }
-    return subtotal;
-  }
+  Money _perRunTotal() => InvoiceCalculator.calculate(
+    RecurringMaterializer.previewInvoice(template),
+  ).total;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -8,6 +8,7 @@ import 'package:ledgerly/src/core/providers.dart';
 import 'package:ledgerly/src/core/share_service.dart';
 import 'package:ledgerly/src/core/widgets/async_view.dart';
 import 'package:ledgerly/src/core/widgets/filter_bar.dart';
+import 'package:ledgerly/src/core/widgets/sliver_row_group.dart';
 import 'package:ledgerly/src/features/invoices/services/csv_export_service.dart';
 import 'package:ledgerly/src/features/invoices/models/invoice.dart';
 import 'package:ledgerly/src/features/invoices/widgets/invoice_tile.dart';
@@ -140,26 +141,29 @@ final class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                             ? 'No invoices match "$_search".'
                             : null,
                       )
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.gutter,
-                          AppSpacing.xs,
-                          AppSpacing.gutter,
-                          96,
-                        ),
-                        children: [
-                          RowGroup(
-                            separatorIndent: InvoiceTile.separatorIndent,
-                            children: [
-                              for (final invoice in shown)
-                                _DismissibleInvoice(
+                    : CustomScrollView(
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.gutter,
+                              AppSpacing.xs,
+                              AppSpacing.gutter,
+                              96,
+                            ),
+                            sliver: SliverRowGroup(
+                              separatorIndent: InvoiceTile.separatorIndent,
+                              itemCount: shown.length,
+                              itemBuilder: (context, index) {
+                                final invoice = shown[index];
+                                return _DismissibleInvoice(
                                   key: ValueKey(invoice.id),
                                   invoice: invoice,
                                   clientName:
                                       data.clientById(invoice.clientId)?.name ??
                                       'Unknown',
-                                ),
-                            ],
+                                );
+                              },
+                            ),
                           ),
                         ],
                       ),
