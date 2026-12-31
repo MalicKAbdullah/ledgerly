@@ -239,11 +239,6 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: AppSpacing.lg),
           const SecuritySection(),
           const SizedBox(height: AppSpacing.lg),
-          if (!kStoreBuild) ...[
-            const SectionHeader(title: 'Updates'),
-            const UpdateCheckTile(),
-            const SizedBox(height: AppSpacing.lg),
-          ],
           const SectionHeader(title: 'Backup'),
           RowGroup(
             children: [
@@ -270,7 +265,21 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const SectionHeader(title: 'About'),
+          const SectionHeader(
+            title: kStoreBuild ? 'About' : 'Updates and about',
+          ),
+          RowGroup(
+            children: [
+              SettingsTile(
+                icon: Icons.new_releases_outlined,
+                title: "What's new",
+                subtitle: 'Changes in each version',
+                onTap: () => openWhatsNew(context, AppInfo.whatsNewAsset),
+              ),
+              if (!kStoreBuild) const UpdateCheckTile(),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.smd),
           VaultCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,7 +364,8 @@ class UpdateCheckTileState extends ConsumerState<UpdateCheckTile> {
   @override
   Widget build(BuildContext context) {
     final autoCheck = ref.watch(updateAutoCheckProvider).valueOrNull ?? true;
-    return RowGroup(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         SettingsTile(
           icon: Icons.system_update_alt,
@@ -372,6 +382,7 @@ class UpdateCheckTileState extends ConsumerState<UpdateCheckTile> {
             },
           ),
         ),
+        const Divider(height: 1, indent: 68),
         SettingsTile(
           icon: Icons.refresh,
           title: 'Check now',
